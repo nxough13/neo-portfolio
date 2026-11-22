@@ -1,0 +1,653 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Lora:wght@400;500;600&family=Pinyon+Script&display=swap');
+
+@import "tailwindcss";
+
+/* ========================================
+   THEME
+======================================== */
+
+@theme {
+  --font-script: "Pinyon Script", cursive;
+  --font-heading: "Cinzel", serif;
+  --font-body: "Lora", serif;
+
+  --color-background: #000000;
+  --color-foreground: #f5f5f5;
+}
+
+/* ========================================
+   GLOBAL STYLES
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: #000;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: #000;
+  color: #f5f5f5;
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+}
+
+::selection {
+  color: #000;
+  background: #fff;
+}
+
+/* Visible keyboard focus */
+
+:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 5px;
+}
+
+/* ========================================
+   HERO
+======================================== */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  height: 100svh;
+  min-height: 620px;
+
+  overflow: hidden;
+
+  /* Full-width theatrical curtain background */
+  background-color: #000;
+  background-image: url("/curtain.png");
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* ========================================
+   NAVIGATION
+======================================== */
+
+.navigation {
+  position: absolute;
+
+  top: clamp(22px, 4vh, 40px);
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: clamp(22px, 4vw, 52px);
+
+  width: max-content;
+  max-width: calc(100% - 190px);
+
+  padding: 15px 38px;
+
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 100px;
+
+  background: rgba(0, 0, 0, 0.65);
+
+  z-index: 12;
+}
+
+.nav-link {
+  position: relative;
+
+  font-family: var(--font-heading);
+  font-size: clamp(10px, 1vw, 13px);
+
+  font-weight: 500;
+  letter-spacing: 1px;
+
+  color: #f5f5f5;
+
+  transition: opacity 0.2s ease;
+}
+
+.nav-link::after {
+  content: "";
+
+  position: absolute;
+
+  bottom: -5px;
+  left: 0;
+
+  width: 0;
+  height: 1px;
+
+  background: #fff;
+
+  transition: width 0.25s ease;
+}
+
+.nav-link:hover::after {
+  width: 100%;
+}
+
+.nav-link:hover {
+  opacity: 0.8;
+}
+
+/* ========================================
+   NEO TITLE
+======================================== */
+
+.neo-title {
+  position: absolute;
+
+  top: 19%;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: clamp(12px, 5vw, 75px);
+
+  white-space: nowrap;
+
+  pointer-events: none;
+
+  z-index: auto;
+}
+
+.neo-letter {
+  position: relative;
+
+  display: inline-block;
+
+  font-family: var(--font-script);
+  font-size: clamp(125px, 19vw, 270px);
+
+  font-weight: 400;
+  line-height: 1;
+
+  color: #fff;
+
+  cursor: pointer;
+  pointer-events: auto;
+
+  user-select: none;
+
+  z-index: 2;
+
+  transition:
+    color 0.25s ease,
+    transform 0.3s ease;
+}
+
+/* Active letter moves above the portrait */
+
+.neo-letter.letter-front {
+  z-index: 5;
+}
+
+/* ========================================
+   PORTRAIT
+======================================== */
+
+.portrait-container {
+  position: absolute;
+
+  left: 50%;
+  bottom: -1px;
+
+  transform: translateX(-50%);
+
+  height: 74vh;
+  max-height: 850px;
+  width: min(48vw, 600px);
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  pointer-events: none;
+
+  z-index: 3;
+}
+
+.portrait {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: center bottom;
+
+  pointer-events: none;
+  user-select: none;
+
+  filter: contrast(1.025) brightness(0.985);
+
+  /* Fade the bottom of the portrait into black */
+
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.92) 82%,
+    rgba(0, 0, 0, 0.55) 91%,
+    transparent 100%
+  );
+
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 72%,
+    rgba(0, 0, 0, 0.92) 82%,
+    rgba(0, 0, 0, 0.55) 91%,
+    transparent 100%
+  );
+}
+
+/* ========================================
+   BOTTOM LEFT INTRODUCTION
+======================================== */
+
+.hero-introduction {
+  position: absolute;
+
+  left: clamp(35px, 8vw, 110px);
+  bottom: clamp(55px, 10vh, 105px);
+
+  max-width: 360px;
+
+  z-index: 7;
+}
+
+.hero-name {
+  margin: 0 0 5px;
+
+  font-family: var(--font-script);
+  font-size: clamp(32px, 4vw, 48px);
+
+  font-weight: 400;
+  line-height: 1.2;
+
+  color: #fff;
+}
+
+.hero-role {
+  margin: 0;
+
+  max-width: 330px;
+
+  font-family: var(--font-body);
+  font-size: clamp(11px, 1.1vw, 14px);
+
+  line-height: 1.7;
+  color: #f5f5f5;
+}
+
+/* ========================================
+   OUTLINE BUTTONS
+======================================== */
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-top: 20px;
+}
+
+.outline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 42px;
+
+  padding: 10px 20px;
+
+  border: 1px solid #fff;
+  border-radius: 2px;
+
+  background: transparent;
+
+  color: #fff;
+
+  font-family: var(--font-heading);
+  font-size: 11px;
+
+  font-weight: 500;
+  letter-spacing: 1px;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.outline-button:hover {
+  background: #fff;
+  color: #000;
+}
+
+/* ========================================
+   BOTTOM RIGHT SCROLL CUE
+======================================== */
+
+.scroll-cue {
+  position: absolute;
+
+  right: clamp(40px, 9vw, 125px);
+  bottom: clamp(60px, 10vh, 105px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 0;
+
+  border: none;
+  background: transparent;
+
+  color: #fff;
+
+  cursor: pointer;
+
+  z-index: 7;
+}
+
+.scroll-cue > span:first-child {
+  font-family: var(--font-heading);
+  font-size: 12px;
+
+  font-weight: 400;
+  letter-spacing: 1px;
+
+  text-transform: uppercase;
+}
+
+.scroll-arrow {
+  display: block;
+
+  font-family: Arial, sans-serif;
+  font-size: 75px;
+
+  font-weight: 200;
+  line-height: 0.9;
+}
+
+/* ========================================
+   PLACEHOLDER SECTIONS
+======================================== */
+
+.placeholder-section {
+  min-height: 75vh;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 100px 24px;
+
+  background: #000;
+  color: #f5f5f5;
+
+  text-align: center;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.section-label {
+  margin-bottom: 18px;
+
+  font-family: var(--font-heading);
+  font-size: 11px;
+
+  letter-spacing: 4px;
+}
+
+.placeholder-section h2 {
+  margin: 0;
+
+  font-family: var(--font-script);
+  font-size: clamp(55px, 9vw, 100px);
+
+  font-weight: 400;
+}
+
+.section-description {
+  max-width: 500px;
+
+  margin-top: 15px;
+
+  font-family: var(--font-body);
+  font-size: 14px;
+
+  line-height: 1.8;
+  color: #ccc;
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 900px) {
+  .navigation {
+    gap: 22px;
+    padding: 13px 25px;
+  }
+
+  .neo-title {
+    top: 24%;
+    gap: 20px;
+  }
+
+  .neo-letter {
+    font-size: clamp(115px, 22vw, 190px);
+  }
+
+  .portrait-container {
+    height: 68vh;
+    width: 65vw;
+  }
+
+  .hero-introduction {
+    left: 35px;
+    bottom: 45px;
+    max-width: 270px;
+  }
+
+  .scroll-cue {
+    right: 35px;
+    bottom: 50px;
+  }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 600px) {
+  .hero {
+    height: 100svh;
+    min-height: 720px;
+  }
+
+  /* Narrower curtains on mobile */
+
+  .curtain {
+    width: clamp(48px, 13vw, 85px);
+  }
+
+  /* Navigation */
+
+  .navigation {
+    top: 22px;
+
+    gap: clamp(12px, 4vw, 22px);
+
+    max-width: calc(100% - 100px);
+
+    padding: 12px 16px;
+  }
+
+  .nav-link {
+    font-size: clamp(8px, 2.2vw, 10px);
+    letter-spacing: 0;
+  }
+
+  /* NEO lettering */
+
+  .neo-title {
+    top: 23%;
+
+    gap: clamp(8px, 3vw, 20px);
+  }
+
+  .neo-letter {
+    font-size: clamp(90px, 24vw, 145px);
+  }
+
+  /* Portrait */
+
+  .portrait-container {
+    height: 62vh;
+
+    width: 100%;
+    max-width: 440px;
+
+    bottom: 0;
+  }
+
+  .portrait {
+    object-position: center bottom;
+  }
+
+  /* Introduction moves to the bottom center */
+
+  .hero-introduction {
+    left: 50%;
+    bottom: 25px;
+
+    transform: translateX(-50%);
+
+    width: calc(100% - 90px);
+    max-width: 400px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+
+    z-index: 8;
+  }
+
+  .hero-name {
+    font-size: clamp(35px, 9vw, 46px);
+  }
+
+  .hero-role {
+    max-width: 300px;
+
+    font-size: 11px;
+  }
+
+  .hero-buttons {
+    justify-content: center;
+
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .outline-button {
+    min-height: 39px;
+    padding: 9px 12px;
+
+    font-size: 9px;
+  }
+
+  /* Hide the desktop scroll cue */
+
+  .scroll-cue {
+    display: none;
+  }
+}
+
+/* ========================================
+   SMALL MOBILE
+======================================== */
+
+@media (max-width: 380px) {
+  .navigation {
+    gap: 10px;
+    padding: 11px 12px;
+  }
+
+  .nav-link {
+    font-size: 8px;
+  }
+
+  .neo-letter {
+    font-size: 90px;
+  }
+
+  .hero-introduction {
+    width: calc(100% - 80px);
+  }
+
+  .hero-buttons {
+    gap: 6px;
+  }
+
+  .outline-button {
+    padding: 8px 10px;
+    font-size: 8px;
+  }
+}
+
+/* ========================================
+   REDUCED MOTION ACCESSIBILITY
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
