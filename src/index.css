@@ -1253,6 +1253,48 @@ body::before {
   gap: calc(12 * var(--u));
 }
 
+/* Certificates review fixes (these come after the rules above on purpose, so they win):
+   - certificate pictures are aligned to the TOP so the heading is never cut off
+   - the label (pill) overlaps the picture only a little
+   - ORGANIZER and the date are pinned at fixed positions, so every ticket looks the same whatever the title length
+   - the ORGANIZER label is grey (the dark red was hard to read)
+   - the narrow heading ("Seminar and Event") wraps into two lines to fit beside the tickets */
+.cert-thumb img {
+  object-position: center top;
+}
+.cert-seminar__body .cert-pill {
+  margin-top: calc(-4 * var(--u));
+}
+.cert-seminar__organizer {
+  position: absolute;
+  top: calc(228 * var(--u));
+  left: calc(22 * var(--u));
+  right: calc(22 * var(--u));
+  margin: 0;
+  padding-top: 0;
+}
+.cert-seminar__organizer-label {
+  color: #a9a9a9;
+}
+.cert-seminar__date {
+  position: absolute;
+  left: calc(22 * var(--u));
+  right: calc(22 * var(--u));
+  bottom: calc(10 * var(--u));
+  width: auto;
+  margin: 0;
+}
+.cert-side-heading--narrow {
+  max-width: calc(200 * var(--u));
+}
+.cert-side-heading--narrow .cert-side-heading__red {
+  font-size: max(calc(28 * var(--u)), 13px);
+  line-height: 1.1;
+}
+.cert-side-heading--narrow .cert-side-heading__white {
+  font-size: max(calc(24 * var(--u)), 12px);
+}
+
 /* Pop-up frame (components/modal/ModalShell.jsx) */
 .modal-overlay {
   position: fixed;

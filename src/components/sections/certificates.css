@@ -1,0 +1,101 @@
+/* Skill course ticket (Certificates page): the same ticket as the other certificates (white outline, black inside,
+   gold medal, hover lift from .cert-ticket--seminar), just in landscape: picture on the left, text on the right.
+   Sizes are design px (x var(--u)). */
+/* ticket number under each certificate ticket (01, 02, ...) */
+.cert-ticket-no {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 12 * var(--u));
+  text-align: center;
+  font-family: var(--font-plex);
+  font-weight: 700;
+  font-size: max(calc(20 * var(--u)), 11px);
+  letter-spacing: 0.1em;
+  line-height: 1;
+  color: #fff;
+  pointer-events: none;
+}
+
+.cert-ticket--landscape .cert-frame path {
+  fill: #000;
+}
+.cert-landscape__body {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  gap: calc(20 * var(--u));
+  padding: calc(16 * var(--u)) calc(24 * var(--u)) calc(14 * var(--u)) calc(22 * var(--u));
+}
+.cert-landscape__thumb {
+  flex: none;
+  width: calc(236 * var(--u));
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(3 * var(--u));
+  background: #e8e1d2;
+}
+.cert-landscape__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.cert-landscape__text {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+}
+.cert-landscape__text .cert-pill {
+  color: #fff;
+}
+.cert-landscape__title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: calc(8 * var(--u)) 0 0;
+  font-family: var(--font-label);
+  font-weight: 400;
+  font-size: max(calc(17 * var(--u)), 11px);
+  line-height: 1.15;
+  color: #fff;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.cert-landscape__organizer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(2 * var(--u));
+  margin-top: calc(10 * var(--u));
+}
+.cert-landscape__organizer-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: var(--font-label);
+  font-size: max(calc(12 * var(--u)), 9px);
+  line-height: 1.3;
+  color: #d8d8d8;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.cert-landscape__organizer .cert-seminar__organizer-label {
+  color: #a9a9a9;
+}
+.cert-landscape__date {
+  box-sizing: border-box;
+  width: 100%;
+  margin: auto 0 0;
+  padding-top: calc(8 * var(--u));
+  border-top: 1px solid rgba(255, 255, 255, 0.5);
+  font-family: var(--font-label);
+  font-size: max(calc(15 * var(--u)), 10px);
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+}

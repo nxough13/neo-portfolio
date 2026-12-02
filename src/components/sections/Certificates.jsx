@@ -19,16 +19,20 @@ import { SKILL_COURSES, OTHER_CERTS } from '../../data/certificates'
 import { EASE } from '../../lib/timing'
 import { useStage } from '../../context/StageContext'
 import { u, fs } from '../../lib/units'
+import './certificates.css'
 
 // Layout (design px)
 const LEFT = 700 // left edge of all the content (moved right so the side nav's CERTIFICATES label never touches it)
 const SIDE_RIGHT = 150 // the heading column ends here (distance from the right edge), same as the big CERTIFICATES title
-const COURSE_INDENT = 36 // the course row starts a little right of the certificates row, with a red bar in that space
-const COURSES = { top: 300, width: 540, height: 165 } // one course ticket is shown at a time, with a next arrow on its right
-const SEMINARS = { top: 545, width: 252, height: 336, gap: 36 } // tall enough for a 4-line title + a 3-line organizer
+const COURSES = { top: 290, width: 600, height: 180 } // one course ticket is shown at a time, with a next arrow on its right
+const SEMINARS = { top: 590, width: 252, height: 336, gap: 36 } // tall enough for a 4-line title + a 3-line organizer
 const PER_PAGE = 3 // how many tickets fit in a row, left of the heading column
 
 const pad = (n) => String(n).padStart(2, '0')
+
+// The big viewer browses every certificate in page order: the skill courses first, then the other certificates
+const ALL_CERTS = [...SKILL_COURSES, ...OTHER_CERTS]
+const COURSE_COUNT = SKILL_COURSES.length
 
 // Outline of a ticket: rounded rectangle with a semicircle bitten out of the middle of each short side
 // (same shape language as the SEND A MESSAGE! button in ui/TicketButton.jsx, without the stub).
@@ -60,51 +64,6 @@ function TicketFrame({ w, h, notch, corner, strokeWidth }) {
       aria-hidden="true"
     >
       <path d={ticketPath(w, h, notch, corner)} strokeWidth={strokeWidth} vectorEffect="non-scaling-stroke" />
-    </svg>
-  )
-}
-
-// Faint film reel + perforated film strip behind the "in progress" tickets (decoration only)
-function FilmReel() {
-  const holes = [0, 72, 144, 216, 288]
-  return (
-    <svg className="cert-reel" viewBox="0 0 540 165" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g fill="none" stroke="#fff" strokeWidth="3">
-        <circle cx="120" cy="100" r="72" />
-        <circle cx="120" cy="100" r="14" />
-      </g>
-      <g fill="#fff">
-        {holes.map((angle) => (
-          <circle
-            key={angle}
-            cx={120 + 42 * Math.cos((angle * Math.PI) / 180)}
-            cy={100 + 42 * Math.sin((angle * Math.PI) / 180)}
-            r="12"
-          />
-        ))}
-      </g>
-      <path d="M190 114 C 300 122, 390 72, 530 62" stroke="#fff" strokeWidth="26" fill="none" strokeDasharray="10 6" />
-    </svg>
-  )
-}
-
-function LockIcon() {
-  return (
-    <svg className="cert-lock" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <rect x="5" y="11" width="14" height="10" rx="1.5" fill="currentColor" />
-      <circle cx="12" cy="15.3" r="1.5" fill="#0a0505" />
-      <rect x="11.4" y="15.3" width="1.2" height="3" fill="#0a0505" />
-    </svg>
-  )
-}
-
-// Shown instead of the lock once a course is finished
-function CheckIcon() {
-  return (
-    <svg className="cert-lock" viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M7 12.5l3.4 3.4L17 9" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -366,7 +325,13 @@ function SideHeading({ top, red, white, variants, narrow = false }) {
       className={`cert-side-heading${narrow ? ' cert-side-heading--narrow' : ''}`}
       style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(top) }}
     >
-      <span className="cert-side-heading__red">{red}</span>
+      <ChalkText
+        as="span"
+        className="cert-side-heading__red"
+        style={{ fontFamily: 'var(--font-display)', fontSize: fs(62), letterSpacing: '0.02em', lineHeight: 1 }}
+      >
+        {red}
+      </ChalkText>
       <span className="cert-side-heading__white">{white}</span>
     </motion.h3>
   )
@@ -504,6 +469,7 @@ function CertViewer({ certs, index, onIndex, onClose }) {
             }}
           >
             {current.organizer} · {current.date}
+            {current.note ? ` · ${current.note}` : ''}
           </p>
           {current.image && (
             <p
@@ -624,7 +590,11 @@ export default function Certificates() {
   const courseDone = course.status === 'done'
 
   const closeViewer = () => {
-    if (viewing !== null) setPage(Math.floor(viewing / PER_PAGE)) // the row behind shows the page of the last one looked at
+    // the page behind shows the course / row page of the last certificate looked at
+    if (viewing !== null) {
+      if (viewing < COURSE_COUNT) setCourseIndex(viewing)
+      else setPage(Math.floor((viewing - COURSE_COUNT) / PER_PAGE))
+    }
     setViewing(null)
   }
 
@@ -678,54 +648,67 @@ export default function Certificates() {
         {/* Group 1: skill courses (in progress) */}
         <SideHeading top={COURSES.top + 4} red="Skill Courses" white="Certificates" variants={rise} />
 
-        {/* the red bar and the small label that start the course row.
-            Unfinished course: "Course in Progress". Finished course: "Claimed on: <date>" */}
+        {/* the course ticket: same look as the certificate tickets below, in landscape (title, organizer and date on the ticket) */}
         <motion.span
           variants={rise}
           aria-hidden="true"
           className="cert-bar"
-          style={{ left: u(LEFT), top: u(COURSES.top - 42), height: u(130) }}
+          style={{ left: u(LEFT + COURSES.width + 28), top: u(COURSES.top), height: u(COURSES.height) }}
         />
-        <motion.p
-          variants={rise}
-          className="cert-group-label"
-          style={{ position: 'absolute', left: u(LEFT + COURSE_INDENT), top: u(COURSES.top - 38), margin: 0 }}
-        >
-          {courseDone ? `Claimed on: ${course.claimedOn ?? 'date to be added'}` : 'Course in Progress'}
-        </motion.p>
 
         <motion.article
           key={course.id}
           variants={rise}
-          className="cert-ticket cert-ticket--course"
-          aria-label={courseDone ? `${course.title}, course completed` : `${course.title}, course in progress`}
+          className="cert-ticket cert-ticket--seminar cert-ticket--landscape"
+          role={course.image ? 'button' : undefined}
+          tabIndex={course.image ? 0 : undefined}
+          aria-label={courseDone ? `${course.title}, course completed. Open certificate` : `${course.title}, course in progress`}
+          onClick={course.image ? () => setViewing(courseIndex) : undefined}
+          onKeyDown={
+            course.image
+              ? (event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault()
+                    setViewing(courseIndex)
+                  }
+                }
+              : undefined
+          }
           style={{
             position: 'absolute',
-            left: u(LEFT + COURSE_INDENT),
+            left: u(LEFT),
             top: u(COURSES.top),
             width: u(COURSES.width),
             height: u(COURSES.height),
           }}
         >
-          <TicketFrame w={COURSES.width} h={COURSES.height} notch={15} corner={8} strokeWidth={2} />
-          <FilmReel />
-          <div className="cert-course__body">
-            {courseDone ? <CheckIcon /> : <LockIcon />}
-            <h4 className="cert-course__title">{course.title}</h4>
-            <span className="cert-pill cert-pill--big">{courseDone ? 'COMPLETED' : 'IN PROGRESS'}</span>
+          <TicketFrame w={COURSES.width} h={COURSES.height} notch={9} corner={7} strokeWidth={1.5} />
+          <div className="cert-landscape__body">
+            <div className="cert-landscape__thumb">
+              {course.image ? <img src={course.image} alt="" decoding="async" /> : <CertPlaceholder />}
+            </div>
+            <div className="cert-landscape__text">
+              <span className="cert-pill">{courseDone ? course.kind : 'IN PROGRESS'}</span>
+              <h4 className="cert-landscape__title">{course.shortTitle ?? course.title}</h4>
+              <div className="cert-landscape__organizer">
+                <span className="cert-seminar__organizer-label">Organizer</span>
+                <span className="cert-landscape__organizer-name">{course.organizer ?? 'To be added'}</span>
+              </div>
+              <p className="cert-landscape__date">{course.date ?? ''}</p>
+            </div>
           </div>
+          <span className="cert-ticket-no">{pad(courseIndex + 1)}</span>
+          <Medal />
         </motion.article>
+
 
         {/* course counter + next arrow, in the heading column under "Skill Courses" (only when there is more than one course) */}
         {SKILL_COURSES.length > 1 && (
           <motion.div
             variants={rise}
             className="cert-pager"
-            style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(COURSES.top + 130) }}
+            style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(COURSES.top + 96), rotate: '-2deg', transformOrigin: 'right center' }}
           >
-            <span className="cert-pager__count" aria-live="polite">
-              {pad(courseIndex + 1)} / {pad(SKILL_COURSES.length)}
-            </span>
             <div className="cert-pager__buttons">
               <RoundArrow
                 dir={1}
@@ -737,19 +720,16 @@ export default function Certificates() {
           </motion.div>
         )}
 
-        {/* Group 2: seminar and event certificates, 3 per page */}
-        <SideHeading top={SEMINARS.top} red="Seminars" white="Certificates" variants={rise} narrow />
+        {/* Group 2: other certificates (publication, workshop, seminars), 3 per page */}
+        <SideHeading top={SEMINARS.top} red="Other" white="Certificates" variants={rise} />
 
         {/* page counter + arrows, in the heading column under "Seminar and Event" (only when there is more than one page) */}
         {pages > 1 && (
           <motion.div
             variants={rise}
             className="cert-pager"
-            style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(SEMINARS.top + 130) }}
+            style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(SEMINARS.top + 96), rotate: '-2deg', transformOrigin: 'right center' }}
           >
-            <span className="cert-pager__count" aria-live="polite">
-              {pad(start + 1)}–{pad(start + visible.length)} / {pad(total)}
-            </span>
             <div className="cert-pager__buttons">
               <RoundArrow dir={1} size={40} label="Next certificates (goes back to the first page after the last)" onClick={() => setPage((page + 1) % pages)} />
             </div>
@@ -758,7 +738,7 @@ export default function Certificates() {
 
         <motion.div key={page} variants={pageRow} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           {visible.map((cert, index) => {
-            const open = () => setViewing(start + index)
+            const open = () => setViewing(COURSE_COUNT + start + index)
             const left = LEFT + index * (SEMINARS.width + SEMINARS.gap)
             return (
               <motion.article
@@ -806,6 +786,7 @@ export default function Certificates() {
                   </div>
                   <p className="cert-seminar__date">{cert.date}</p>
                 </div>
+                <span className="cert-ticket-no">{pad(start + index + 1)}</span>
                 <Medal />
               </motion.article>
             )
@@ -814,7 +795,7 @@ export default function Certificates() {
       </motion.div>
 
       {viewing !== null && (
-        <CertViewer certs={OTHER_CERTS} index={viewing} onIndex={setViewing} onClose={closeViewer} />
+        <CertViewer certs={ALL_CERTS} index={viewing} onIndex={setViewing} onClose={closeViewer} />
       )}
     </Section>
   )
