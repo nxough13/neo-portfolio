@@ -1,5 +1,5 @@
 // Owner: Claude, see PLAN.md section 7
-import { AnimatePresence } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { StageProvider, useStage } from './context/StageContext'
 import ChalkFilter from './components/ui/ChalkFilter'
 import StageLayer from './components/stage/StageLayer'
@@ -16,6 +16,42 @@ function ContactHost() {
   return <AnimatePresence>{contactOpen && <ContactModal key="contact" onClose={closeContact} />}</AnimatePresence>
 }
 
+// Small notice shown only on mobile/tablet, after the intro finishes
+function MobileNotice() {
+  const { introDone } = useStage()
+  return (
+    <AnimatePresence>
+      {introDone && (
+        <motion.div
+          key="mobile-notice"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+          style={{
+            position: 'fixed',
+            bottom: '1.25rem',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 9999,
+            background: 'rgba(10,5,5,0.85)',
+            border: '1px solid rgba(255,255,255,0.18)',
+            color: 'rgba(255,255,255,0.7)',
+            fontSize: '0.72rem',
+            letterSpacing: '0.04em',
+            padding: '0.45rem 1rem',
+            borderRadius: '999px',
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+          }}
+          className="mobile-notice"
+        >
+          Mobile view is not yet optimized — best viewed on desktop
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
 export default function App() {
   return (
     <StageProvider>
@@ -30,6 +66,7 @@ export default function App() {
       {/* fixed stage: curtains, marquee, name, nav, socials, scroll badge */}
       <StageLayer />
       <ContactHost />
+      <MobileNotice />
     </StageProvider>
   )
 }
