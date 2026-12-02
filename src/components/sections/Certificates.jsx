@@ -738,7 +738,7 @@ export default function Certificates() {
         )}
 
         {/* Group 2: seminar and event certificates, 3 per page */}
-        <SideHeading top={SEMINARS.top} red="Seminar and Event" white="Certificates" variants={rise} narrow />
+        <SideHeading top={SEMINARS.top} red="Seminars" white="Certificates" variants={rise} narrow />
 
         {/* page counter + arrows, in the heading column under "Seminar and Event" (only when there is more than one page) */}
         {pages > 1 && (
