@@ -551,6 +551,9 @@ Only after everything above works.
 - Your mobile design, then build it.
 - Real contact form backend.
 - Real projects, certificates, and final bio.
+- About page: rewrite the bio from the finished resume (wrap key phrases in `**...**` in `data/about.js` to highlight them).
+- About page: decide whether to add OJT specifics (start date / availability, required hours, expected graduation, on-site or remote preference). Not decided yet.
+- Put the real GitHub profile link in `data/socials.js` (currently a placeholder) and the finished resume at `public/resume.pdf`.
 
 ---
 

@@ -1,0 +1,89 @@
+/* Owner: Claude. Styles for the contact pop-up (components/modal/ContactModal.jsx).
+   Sizes use calc(N * var(--u)) like the rest of the site. */
+
+.contact-field {
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(12 * var(--u)) calc(22 * var(--u));
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(18 * var(--u));
+  background: transparent;
+  color: #fff;
+  font-family: var(--font-label);
+  font-size: max(calc(18 * var(--u)), 11px);
+  letter-spacing: calc(3 * var(--u));
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.contact-field::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+.contact-field:focus {
+  outline: none;
+  border-color: var(--color-label-red);
+  box-shadow: 0 0 calc(12 * var(--u)) rgba(248, 7, 7, 0.45);
+}
+.contact-field[aria-invalid="true"] {
+  border-color: var(--color-label-red);
+}
+textarea.contact-field {
+  resize: none;
+  display: block;
+  line-height: 1.5;
+}
+
+/* the pills in "Other Platforms" (links) */
+.contact-pill {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  height: calc(46 * var(--u));
+  padding: 0 calc(22 * var(--u));
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: calc(18 * var(--u));
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--font-label);
+  font-size: max(calc(17 * var(--u)), 11px);
+  letter-spacing: calc(3 * var(--u));
+  white-space: nowrap;
+  overflow: hidden;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.contact-pill:hover,
+.contact-pill:focus-visible {
+  background: #fff;
+  color: #000;
+}
+/* the phone number pill is a button (it copies the number), so it needs the link look back */
+button.contact-pill {
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* the Send button */
+.contact-send {
+  padding: calc(12 * var(--u)) calc(44 * var(--u));
+  border: 1.5px solid #fff;
+  border-radius: calc(999 * var(--u));
+  background: #fff;
+  color: #000;
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-size: max(calc(18 * var(--u)), 11px);
+  letter-spacing: calc(4 * var(--u));
+  text-transform: uppercase;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+.contact-send:hover,
+.contact-send:focus-visible {
+  background: transparent;
+  color: #fff;
+}
