@@ -1,5 +1,6 @@
 // Owner: Claude, see PLAN.md section 7
 import { AnimatePresence, motion } from 'motion/react'
+import { useState } from 'react'
 import { StageProvider, useStage } from './context/StageContext'
 import ChalkFilter from './components/ui/ChalkFilter'
 import StageLayer from './components/stage/StageLayer'
@@ -16,36 +17,48 @@ function ContactHost() {
   return <AnimatePresence>{contactOpen && <ContactModal key="contact" onClose={closeContact} />}</AnimatePresence>
 }
 
-// Small notice shown only on mobile/tablet, after the intro finishes
+// Small notice shown only on mobile/tablet, after the intro finishes.
+// Disappears after 5 seconds or when tapped.
 function MobileNotice() {
   const { introDone } = useStage()
+  const [dismissed, setDismissed] = useState(false)
+  const visible = introDone && !dismissed
+
   return (
     <AnimatePresence>
-      {introDone && (
+      {visible && (
         <motion.div
           key="mobile-notice"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.9 }}
+          transition={{ duration: 0.4 }}
+          onAnimationComplete={(def) => {
+            // start the 5s auto-dismiss timer once the enter animation finishes
+            if (def === 'animate') setTimeout(() => setDismissed(true), 5000)
+          }}
+          onClick={() => setDismissed(true)}
+          className="mobile-notice"
           style={{
             position: 'fixed',
-            bottom: '1.25rem',
+            top: '50%',
             left: '50%',
-            transform: 'translateX(-50%)',
+            transform: 'translate(-50%, -50%)',
             zIndex: 9999,
-            background: 'rgba(10,5,5,0.85)',
-            border: '1px solid rgba(255,255,255,0.18)',
-            color: 'rgba(255,255,255,0.7)',
-            fontSize: '0.72rem',
+            background: 'rgba(10,5,5,0.92)',
+            border: '1px solid rgba(255,255,255,0.3)',
+            color: 'rgba(255,255,255,0.85)',
+            fontSize: '0.85rem',
             letterSpacing: '0.04em',
-            padding: '0.45rem 1rem',
-            borderRadius: '999px',
-            whiteSpace: 'nowrap',
-            pointerEvents: 'none',
+            padding: '0.75rem 1.4rem',
+            borderRadius: '12px',
+            textAlign: 'center',
+            lineHeight: 1.5,
+            maxWidth: '80vw',
+            cursor: 'pointer',
           }}
-          className="mobile-notice"
         >
-          Mobile view is not yet optimized — best viewed on desktop
+          📱 Mobile view is not yet optimized{'\n'}Best viewed on desktop
         </motion.div>
       )}
     </AnimatePresence>
