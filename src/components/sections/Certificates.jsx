@@ -407,10 +407,10 @@ function CertViewer({ certs, index, onIndex, onClose }) {
         zIndex: 1000,
         display: 'grid',
         placeItems: 'center',
-        // dark AND blurred, so nothing from the page behind (card text, headings) shows through the captions
-        background: 'rgba(0, 0, 0, 0.94)',
-        WebkitBackdropFilter: 'blur(14px)',
-        backdropFilter: 'blur(14px)',
+        // dimmed AND blurred: the page behind stays faintly visible but too blurry to read through the captions
+        background: 'rgba(0, 0, 0, 0.6)',
+        WebkitBackdropFilter: 'blur(12px)',
+        backdropFilter: 'blur(12px)',
       }}
     >
       <div
@@ -707,7 +707,7 @@ export default function Certificates() {
           <motion.div
             variants={rise}
             className="cert-pager"
-            style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(COURSES.top + 96), rotate: '-2deg', transformOrigin: 'right center' }}
+            style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(COURSES.top + 130), rotate: '-2deg', transformOrigin: 'right center' }}
           >
             <div className="cert-pager__buttons">
               <RoundArrow
@@ -728,7 +728,7 @@ export default function Certificates() {
           <motion.div
             variants={rise}
             className="cert-pager"
-            style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(SEMINARS.top + 96), rotate: '-2deg', transformOrigin: 'right center' }}
+            style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(SEMINARS.top + 130), rotate: '-2deg', transformOrigin: 'right center' }}
           >
             <div className="cert-pager__buttons">
               <RoundArrow dir={1} size={40} label="Next certificates (goes back to the first page after the last)" onClick={() => setPage((page + 1) % pages)} />
