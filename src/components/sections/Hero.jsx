@@ -14,6 +14,7 @@ import useIntroMotion from '../../hooks/useIntroMotion'
 import { useStage } from '../../context/StageContext'
 import { u, fs } from '../../lib/units'
 import { E_HOVER_PHOTO_OPACITY, HOVER } from '../../lib/timing'
+import { RESUME_URL } from '../../data/about'
 
 export default function Hero() {
   const [photoDimmed, setPhotoDimmed] = useState(false)
@@ -125,7 +126,7 @@ export default function Hero() {
       <TicketButton
         as="a"
         {...intro.rise('resumeTicket', 12)}
-        href="/resume.pdf" // PLACEHOLDER: put your finished resume at public/resume.pdf
+        href={RESUME_URL}
         target="_blank"
         rel="noopener noreferrer"
         fontSize={28}

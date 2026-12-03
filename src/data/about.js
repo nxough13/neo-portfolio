@@ -12,7 +12,7 @@ export const ABOUT = {
 
   // PLACEHOLDER: final bio, to be rewritten from the finished resume.
   // Wrap a phrase in **double asterisks** to highlight it (drawn in red, see .about-key in index.css).
-  bio: "Hello World! **Neo** here a BSIT Student who wants to pursue **Game and Web Development**, and in the future - a Machine Learning Engineer since AI + your App is a great combination. In my College experience I worked mostly on software development - both frontend and backend, and uses different languages, tools and frameworks based on our curriculum. Though most of my projects are **AI-assisted**, and I only know a little to intermediate about manual coding. Now I'm trying to **learn Python's syntax**, learn more creative frontend designs, and rank up my games <3.",
+  bio: "Hello World! **Neo** here, a BSIT Student who wants to pursue **Game and Web Development**, and in the future - a Machine Learning Engineer since AI + your App is a great combination. In my College experience I worked mostly on software development - both frontend and backend, and using different languages, tools and frameworks based on our curriculum. Though most of my projects are **AI-assisted**, I only know a little to intermediate about manual coding. Now I'm trying to **learn Python's syntax**, learn more creative frontend designs, and rank up my games <3.",
 
   school: 'BSIT, TUP - Taguig Campus',
   schoolFull: 'Technological University of the Philippines - Taguig', // shown when the school ticket is hovered / tapped
@@ -102,4 +102,6 @@ export const ABOUT_LISTS = [
 // VIEW RESUME sits under the three hover lists above. If you add or remove a list, move this up or down by 60 and
 // change the red line's height in About.jsx by the same amount. It is a plain link (no list): it opens the resume in a new tab.
 export const RESUME_TOP = 643
-export const RESUME_URL = '/resume.pdf' // PLACEHOLDER: same file as the Hero's OPEN RESUME ticket, put it at public/resume.pdf
+// Your resume lives in public/certificates/. The Hero's OPEN RESUME ticket and the About page's VIEW RESUME link both read this one value.
+// The file name has no spaces, so no encoding is needed. If you ever replace the PDF, keep this exact file name (or change it here).
+export const RESUME_URL = '/certificates/Resume_John_Neo_Bagon.pdf'

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0505" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Page not found - Neo</title>
+    <!-- Vercel shows this file for any address that does not exist. It is plain HTML on purpose (no React), so it always loads. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Days+One&family=IBM+Plex+Mono:wght@700&family=Instrument+Serif&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+      body {
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: radial-gradient(ellipse at 50% 38%, #1a0a0a 0%, #0a0505 60%, #000 100%);
+        color: #fff;
+        font-family: "Days One", system-ui, sans-serif;
+        text-align: center;
+      }
+      /* thin red strip along the top, like the marquee on the main site */
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: #de0919;
+      }
+      main {
+        max-width: 640px;
+      }
+      .code {
+        margin: 0;
+        font-family: "Instrument Serif", Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(110px, 24vw, 240px);
+        line-height: 0.95;
+        letter-spacing: 0.04em;
+      }
+      .code span {
+        color: #e71010;
+      }
+      .tag {
+        margin: 6px 0 0;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-weight: 700;
+        font-size: clamp(13px, 2.4vw, 16px);
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        color: #f80707;
+      }
+      h1 {
+        margin: 18px 0 0;
+        font-family: "Instrument Serif", Georgia, serif;
+        font-weight: 400;
+        font-size: clamp(28px, 5vw, 44px);
+        line-height: 1.1;
+      }
+      p.msg {
+        margin: 14px 0 0;
+        font-size: clamp(13px, 2.2vw, 16px);
+        letter-spacing: 0.08em;
+        line-height: 1.7;
+        color: rgba(255, 255, 255, 0.75);
+      }
+      /* the same notched ticket shape as the buttons on the main site */
+      a.ticket {
+        position: relative;
+        display: inline-block;
+        margin-top: 34px;
+        padding: 16px 44px 16px 34px;
+        border: 1px solid #fff;
+        border-radius: 6px;
+        background: #000;
+        color: #fff;
+        font-family: "Instrument Serif", Georgia, serif;
+        font-size: 26px;
+        text-decoration: none;
+        transform: rotate(-2deg);
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+      }
+      a.ticket::before,
+      a.ticket::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        width: 14px;
+        height: 14px;
+        margin-top: -7px;
+        border: 1px solid #fff;
+        border-radius: 50%;
+        background: #0a0505;
+      }
+      a.ticket::before {
+        left: -8px;
+        clip-path: inset(0 0 0 50%);
+      }
+      a.ticket::after {
+        right: -8px;
+        clip-path: inset(0 50% 0 0);
+      }
+      a.ticket:hover,
+      a.ticket:focus-visible {
+        background: #fff;
+        color: #000;
+        transform: rotate(0deg) translateY(-3px);
+        outline: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        a.ticket {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="code" aria-hidden="true">4<span>0</span>4</p>
+      <p class="tag">Act missing</p>
+      <h1>This page isn&rsquo;t on tonight&rsquo;s program.</h1>
+      <p class="msg">The address may be mistyped, or the page was moved. The show is still on, just back on the main stage.</p>
+      <a class="ticket" href="/">Back to the stage</a>
+    </main>
+  </body>
+</html>
