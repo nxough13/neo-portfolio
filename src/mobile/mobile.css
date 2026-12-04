@@ -12,7 +12,7 @@ html.is-mobile-site body {
 }
 
 .m-root {
-  --m-curtain: clamp(38px, 11vw, 60px); /* width of the red curtain on the left */
+  --m-curtain: clamp(52px, 15vw, 72px); /* width of the red curtain on the left */
   --m-pad: 18px; /* left / right padding of every section */
   --m-w: calc(100vw - var(--m-curtain)); /* width of the content area */
   --card-w: min(calc(var(--m-w) - 56px), 380px); /* one project card */
@@ -39,7 +39,8 @@ html.is-mobile-site body {
   z-index: 30;
   width: var(--m-curtain);
   height: 100%;
-  object-fit: fill; /* squeezes the folds a little so the whole curtain fits the narrow strip */
+  object-fit: cover; /* keep the folds at their natural shape (the image is a tall drape with empty space on its right) */
+  object-position: left top; /* show the drape side: folds and the gold tassel */
   pointer-events: none;
   user-select: none;
   box-shadow: 6px 0 18px rgba(0, 0, 0, 0.7);
@@ -302,7 +303,7 @@ html.is-mobile-site body {
   position: relative;
   box-sizing: border-box;
   min-height: 100svh;
-  padding: 32px 0 36px;
+  padding: 88px 0 36px; /* top space clears the red strip and the MENU button so NEO is not covered */
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -312,7 +313,7 @@ html.is-mobile-site body {
   position: relative;
   flex: none;
   width: var(--m-w);
-  height: calc(min(var(--m-w), 480px) + var(--m-w) * 0.1);
+  height: calc(min(var(--m-w), 480px) + var(--m-w) * 0.2); /* photo sits lower so most of NEO shows above the head */
 }
 .m-neo {
   position: absolute;
@@ -325,7 +326,8 @@ html.is-mobile-site body {
   white-space: pre;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: min(calc(var(--m-w) * 0.34), 230px);
+  font-size: min(calc(var(--m-w) * 0.38), 240px);
+  letter-spacing: 0.04em;
   line-height: 1;
   color: #fff;
 }
@@ -353,8 +355,8 @@ html.is-mobile-site body {
   object-fit: cover;
   user-select: none;
   transition: opacity 0.25s ease;
-  -webkit-mask-image: linear-gradient(#000 90%, transparent);
-  mask-image: linear-gradient(#000 90%, transparent);
+  -webkit-mask-image: linear-gradient(#000 68%, transparent 98%);
+  mask-image: linear-gradient(#000 68%, transparent 98%); /* soft fade into the name, no hard line */
 }
 .m-hero__name {
   position: relative;
@@ -1580,6 +1582,34 @@ html.is-mobile-site body {
 .m-platforms__pill:active {
   background: #fff;
   color: #000;
+}
+
+/* ---------- "Best Viewed in Desktop" notice ---------- */
+.m-toast-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(26px + env(safe-area-inset-bottom));
+  z-index: 1200;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+.m-toast {
+  box-sizing: border-box;
+  max-width: 100%;
+  padding: 12px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.92);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.7);
+  color: #fff;
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* ---------- footer ---------- */

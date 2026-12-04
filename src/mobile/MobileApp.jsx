@@ -75,6 +75,47 @@ function Marquee() {
   )
 }
 
+// "Best Viewed in Desktop" notice: phone layout only (this whole file is only loaded on phones).
+// Appears at the bottom centre shortly after the page opens, then disappears by itself after TOAST_SHOW_MS.
+const TOAST_DELAY_MS = 900
+const TOAST_SHOW_MS = 3000
+
+function DesktopToast() {
+  const reduce = useReducedMotion()
+  const [show, setShow] = useState(false)
+
+  useEffect(() => {
+    let hideTimer
+    const showTimer = setTimeout(() => {
+      setShow(true)
+      hideTimer = setTimeout(() => setShow(false), TOAST_SHOW_MS)
+    }, TOAST_DELAY_MS)
+    return () => {
+      clearTimeout(showTimer)
+      clearTimeout(hideTimer)
+    }
+  }, [])
+
+  return (
+    <div className="m-toast-wrap" aria-live="polite" role="status">
+      <AnimatePresence>
+        {show && (
+          <motion.div
+            key="toast"
+            className="m-toast"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 18 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 18 }}
+            transition={{ duration: 0.35, ease: EASE }}
+          >
+            Best Viewed in Desktop
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 function Menu({ active, onGo, onClose, onContact }) {
   const closeRef = useRef(null)
   useOverlay(onClose, closeRef)
@@ -231,6 +272,7 @@ export default function MobileApp() {
           {menuOpen && <Menu key="menu" active={active} onGo={goTo} onClose={() => setMenuOpen(false)} onContact={openContactFromMenu} />}
         </AnimatePresence>
         <AnimatePresence>{contactOpen && <MobileContact key="contact" onClose={() => setContactOpen(false)} />}</AnimatePresence>
+        <DesktopToast />
         <AnimatePresence>
           {skillSheet && <MobileSkillSheet key="skills" {...skillSheet} onClose={() => setSkillSheet(null)} />}
         </AnimatePresence>
