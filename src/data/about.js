@@ -12,7 +12,7 @@ export const ABOUT = {
 
   // PLACEHOLDER: final bio, to be rewritten from the finished resume.
   // Wrap a phrase in **double asterisks** to highlight it (drawn in red, see .about-key in index.css).
-  bio: "Hello World! **Neo** here, a BSIT Student who wants to pursue **Game and Web Development**, and in the future - a Machine Learning Engineer since AI + your App is a great combination. In my College experience I worked mostly on software development - both frontend and backend, and using different languages, tools and frameworks based on our curriculum. Though most of my projects are **AI-assisted**, I only know a little to intermediate about manual coding. Now I'm trying to **learn Python's syntax**, learn more creative frontend designs, and rank up my games <3.",
+  bio: "Hello World! **Neo** here, a BSIT Student who wants to pursue **Game and Web Development**, and in the future - a Machine Learning Engineer since AI + your App is a great combination. In my College experience I worked mostly on software development - both frontend and backend, and using different languages, tools and frameworks based on our curriculum. My manual coding is at a beginner-to-intermediate level, so I use **AI tools** to build faster while I keep strengthening it. Now I'm trying to **learn Python's syntax**, learn more creative frontend designs, and rank up my skills.",
 
   school: 'BSIT, TUP - Taguig Campus',
   schoolFull: 'Technological University of the Philippines - Taguig', // shown when the school ticket is hovered / tapped
