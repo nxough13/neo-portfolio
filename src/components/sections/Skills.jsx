@@ -60,7 +60,6 @@ export default function Skills() {
   const indexRef = useRef(null) // same as modal.index, for the timers and the < > buttons
   const timers = useRef([])
   const openerRef = useRef(null) // the ticket button that was clicked, so focus can go back to it
-  const [focusSkill, setFocusSkill] = useState(null) // a skill picked on the About page: its chip gets a short highlight in the pop-up
 
   const update = useCallback((patch) => {
     if (patch.phase) phaseRef.current = patch.phase
@@ -102,11 +101,11 @@ export default function Skills() {
   // tickets to slide in and no small ticket sliding off first (the pop-up just rides in over the blurred page).
   // The pop-up itself shows the right view and highlights the skill.
   const openTicketNow = useCallback(
-    (index) => {
+    (index, focusSkill) => {
       if (phaseRef.current !== 'idle') return
       openerRef.current = document.querySelectorAll('.skills-small-ticket')[index] ?? null
       setModalOpen(true)
-      update({ phase: 'entering', index, exitX: EXIT_DIR > 0 ? window.innerWidth : -window.innerWidth })
+      update({ phase: 'entering', index, focusSkill, exitX: EXIT_DIR > 0 ? window.innerWidth : -window.innerWidth })
       later(() => update({ phase: 'open' }), reduceMotion ? M.reducedDuration : M.enter.duration)
     },
     [later, reduceMotion, setModalOpen, update],
@@ -118,10 +117,9 @@ export default function Skills() {
     if (found && activeSection !== 'skills') return // wait for the jump to land (it is instant)
     clearSkillRequest()
     if (!found) return
-    setFocusSkill(skillRequest.name)
-    openTicketNow(found.ticketIndex)
-    later(() => setFocusSkill(null), 6) // the highlight lasts a few seconds after the pop-up has opened
-  }, [skillRequest, activeSection, clearSkillRequest, openTicketNow, later])
+    openTicketNow(found.ticketIndex, skillRequest.name)
+    later(() => update({ focusSkill: null }), 6) // the highlight lasts a few seconds after the pop-up has opened
+  }, [skillRequest, activeSection, clearSkillRequest, openTicketNow, later, update])
 
   // Next (+1) / previous (-1) ticket while the pop-up is open. Wraps around: after the last comes the first.
   const goTicket = useCallback(
@@ -262,7 +260,7 @@ export default function Skills() {
       {modal.phase !== 'idle' && modal.index !== null && (
         <SkillModal
           ticket={SKILL_TICKETS[modal.index]}
-          focusSkill={focusSkill}
+          focusSkill={modal.focusSkill}
           phase={modal.phase}
           reduceMotion={reduceMotion}
           onPrev={() => goTicket(-1)}

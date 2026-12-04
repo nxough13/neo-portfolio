@@ -27,14 +27,25 @@ import {
 import Section from '../ui/Section'
 import ChalkText from '../ui/ChalkText'
 import ProjectModal from '../modal/ProjectModal'
-import ProjectCover, { coverSize, MAIN_H, MAIN_W } from './ProjectCover'
+import ProjectCover from './ProjectCover'
 import { useStage } from '../../context/StageContext'
 import { PROJECTS as PROJECT_LIST } from '../../data/projects'
 import { pointAtLength, RAIL_LENGTH, SLOT, slotLength, slotPoint, SLOT_STEP, stepProgress } from '../../lib/rail'
 import { u, fs } from '../../lib/units'
 import { EASE, PROJECTS, SECTION } from '../../lib/timing'
 
-// Card sizes come from ProjectCover.jsx (coverSize): the MAIN card is 836 x 475 (Figma), a mobile project is portrait.
+const MAIN_W = 836
+const MAIN_H = 475
+
+/** Size of a project's MAIN card (design px). */
+function coverSize(project) {
+  const ratio = project.coverRatio
+  if (!ratio) return { w: MAIN_W, h: MAIN_H }
+  // fit inside the landscape box, keeping the ratio
+  return ratio >= MAIN_W / MAIN_H ? { w: MAIN_W, h: MAIN_W / ratio } : { w: MAIN_H * ratio, h: MAIN_H }
+}
+
+// Card sizes come from coverSize: the MAIN card is 836 x 475 (Figma), a mobile project is portrait.
 // The small cards are the same element scaled down (PROJECTS.smallScale) and tilted in 3D.
 // TILT is how far a card is turned when it is in a SMALL slot (it eases to 0 as it becomes the main card).
 //   perspective : lower = a stronger 3D look.  rotateY : turn left/right (positive = the right edge goes away).

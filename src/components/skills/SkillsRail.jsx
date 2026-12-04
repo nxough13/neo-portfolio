@@ -104,15 +104,13 @@ export default function SkillsRail({ active, reduceMotion, phase = 'idle', openI
   const lockedRef = useRef(false)
   useEffect(() => {
     lockedRef.current = phase !== 'idle'
-    if (phase === 'closing') setHoveredIndex(null)
   }, [phase])
 
+  if ((!active || phase === 'closing') && hoveredIndex !== null) setHoveredIndex(null)
+  if (!active && ready) setReady(false)
+
   useEffect(() => {
-    if (!active) {
-      setReady(false)
-      setHoveredIndex(null)
-      return undefined
-    }
+    if (!active) return
     const seconds = reduceMotion ? SKILLS_INTRO.reducedDuration + 0.3 : SKILLS_INTRO_TOTAL
     const timer = setTimeout(() => setReady(true), seconds * 1000)
     return () => clearTimeout(timer)

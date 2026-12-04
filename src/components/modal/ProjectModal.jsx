@@ -11,7 +11,7 @@
 // credits fade up one by one. Esc, click outside or the X close it. Focus stays inside while it is open.
 // All sizes are design px (u / fs). Everything is plain CSS, there are no images.
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useStage } from '../../context/StageContext'
@@ -193,15 +193,17 @@ export default function ProjectModal({ project, index = 0, count = 1, onPrev, on
     closeRef.current = onClose
   })
   // go to the next (+1) or previous (-1) project without closing. Projects.jsx swaps the project and turns the rail behind.
+  const goProject = useCallback((d) => {
+    if (count < 2) return
+    setDir(d)
+    setMediaIndex(0)
+    if (d > 0) onNext?.()
+    else onPrev?.()
+  }, [count, onNext, onPrev])
+
   useEffect(() => {
-    goRef.current = (d) => {
-      if (count < 2) return
-      setDir(d)
-      setMediaIndex(0)
-      if (d > 0) onNext?.()
-      else onPrev?.()
-    }
-  })
+    goRef.current = goProject
+  }, [goProject])
 
   // next (+1) / previous (-1) picture, wrapping around. Used by the small < > buttons, the arrow keys and the viewer.
   useEffect(() => {
@@ -685,7 +687,7 @@ export default function ProjectModal({ project, index = 0, count = 1, onPrev, on
               type="button"
               aria-label={label}
               title={label}
-              onClick={() => goRef.current?.(d)}
+              onClick={() => goProject(d)}
               className="transition-colors duration-200 hover:bg-white hover:text-black"
               style={{
                 position: 'absolute',
