@@ -39,7 +39,7 @@ const OJT_ROWS = [
   { label: 'START', items: ['January 2027'] },
   { label: 'HOURS', items: ['500 hours'] },
   { label: 'SETUP', items: ['Onsite only'] },
-  { label: 'AREAS', items: ['Taguig, Makati, Pasig, and nearby areas'] },
+  { label: 'AREAS', items: ['BGC, Taguig and other nearby areas.'] },
 ]
 const namesOf = (ticketId) => {
   const ticket = SKILL_TICKETS.find((t) => t.id === ticketId)
