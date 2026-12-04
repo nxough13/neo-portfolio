@@ -68,7 +68,8 @@ button.contact-pill {
 
 /* the Send button */
 .contact-send {
-  padding: calc(12 * var(--u)) calc(44 * var(--u));
+  flex: none;
+  padding: calc(12 * var(--u)) calc(34 * var(--u));
   border: 1.5px solid #fff;
   border-radius: calc(999 * var(--u));
   background: #fff;
@@ -76,7 +77,7 @@ button.contact-pill {
   cursor: pointer;
   font-family: var(--font-label);
   font-size: max(calc(18 * var(--u)), 11px);
-  letter-spacing: calc(4 * var(--u));
+  letter-spacing: calc(3 * var(--u));
   text-transform: uppercase;
   transition:
     background-color 0.2s ease,

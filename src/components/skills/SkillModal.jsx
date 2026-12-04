@@ -123,7 +123,7 @@ export default function SkillModal({ ticket, focusSkill, phase, reduceMotion, on
     show: { transition: { staggerChildren: reduceMotion ? 0 : M.content.stagger, delayChildren: 0.05 } },
   }
 
-  const total = String(SKILL_TICKETS.length).padStart(2, '0')
+  const total = SKILL_TICKETS.length
   const hasOther = Boolean(ticket.other?.length)
   const otherOn = hasOther && showOther
   const count = String(otherOn ? ticket.other.length : getSkillTicketCount(ticket)).padStart(2, '0')
@@ -249,17 +249,17 @@ export default function SkillModal({ ticket, focusSkill, phase, reduceMotion, on
                         {'<<<'}
                       </span>
                     )}
-                    {otherOn ? 'Go Back' : 'Other Technical Skills'}
+                    {otherOn ? 'Go Back' : 'More technologies'}
                     {!otherOn && (
                       <span className="skills-other-toggle__arrow" aria-hidden="true">
-                        {'>>>'}
+                        →
                       </span>
                     )}
                   </button>
                 )}
                 <p className="skills-modal-meta">
                   <span>
-                    {ticket.number} / {total}
+                    Category {Number(ticket.number)} of {total}
                   </span>
                   <span>{count} SKILLS</span>
                 </p>

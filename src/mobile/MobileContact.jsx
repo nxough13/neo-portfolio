@@ -88,7 +88,7 @@ export default function MobileContact({ onClose }) {
           aria-invalid={status && !status.ok && !message.trim() ? 'true' : undefined}
         />
         <button type="submit" className="m-send">
-          Send
+          Send to Gmail Draft
         </button>
         <p role="status" className={`m-form__status${status?.ok ? ' is-ok' : ''}`}>
           {status?.text}

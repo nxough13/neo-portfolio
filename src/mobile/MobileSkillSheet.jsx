@@ -85,7 +85,7 @@ export default function MobileSkillSheet({ ticketIndex = 0, other = false, highl
   return (
     <MobileSheet label={ticket.title.join(' ')} onClose={onClose} bodyRef={bodyRef}>
       <p className="m-eyebrow">
-        {ticket.number} / {pad(total)}
+        Category {Number(ticket.number)} of {total}
       </p>
       <h2 className="m-sheet-title">{ticket.title.join(' ')}</h2>
       <div className="m-title-bar" aria-hidden="true" />
@@ -127,7 +127,7 @@ export default function MobileSkillSheet({ ticketIndex = 0, other = false, highl
 
       {hasOther && (
         <button type="button" className="m-other-toggle" onClick={() => setShowOther((v) => !v)}>
-          {showOther ? '<<< Go Back' : 'Other Technical Skills >>>'}
+          {showOther ? '<<< Go Back' : 'More technologies →'}
         </button>
       )}
 

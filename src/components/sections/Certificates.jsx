@@ -3,20 +3,22 @@
 //   1. "Skill Courses Certificates": courses Neo is taking now (bigger tickets with a lock, "IN PROGRESS", no certificate yet),
 //      under a small "Course in Progress" label with a red bar. A finished course shows "Claimed on: <date>" instead.
 //   2. "Seminar and Event Certificates": the publication, the workshop and the seminar / field trip certificates
-//      (smaller, quieter tickets with a gold medal on the corner and a certificate picture). 3 fit in a row next to the
+//      (smaller, quieter tickets with an ink stamp on the corner and a certificate picture). 3 fit in a row next to the
 //      heading, so they are shown 3 per page with arrows + a counter. Clicking a ticket opens the certificate big,
 //      with the full title, organizer and date. Clicking the big picture zooms in (scroll to look around, click or Esc to leave).
 // Both group headings sit in a column on the right (red first part, white "Certificates" under it), level with their row.
 // All the text lives in data/certificates.js. Positions below are design px (1920 x 1024).
 // The content plays its entrance once, the first time this section is the active one (same idea as the Skills section).
 
-import { useEffect, useRef, useState } from 'react'
+import CertificateSlide from '../modal/CertificateSlide'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import Section from '../ui/Section'
 import ChalkText from '../ui/ChalkText'
-import { SKILL_COURSES, OTHER_CERTS } from '../../data/certificates'
+import { SKILL_COURSES, OTHER_CERTS, fallbackTo } from '../../data/certificates'
 import { EASE } from '../../lib/timing'
+import { trapTab } from '../../lib/focusTrap'
 import { useStage } from '../../context/StageContext'
 import { u, fs } from '../../lib/units'
 import './certificates.css'
@@ -68,84 +70,84 @@ function TicketFrame({ w, h, notch, corner, strokeWidth }) {
   )
 }
 
-// Gold medal with a red ribbon, pinned on the top-left corner of every certificate ticket (decoration only)
-function Medal() {
+// Rubber ink stamp, modelled on the "Box Office" stamp: a thick outer ring with the word curved along the top and
+// bottom, a thin inner ring around a disc of vertical stripes, and a tilted rounded band across the middle with the
+// word knocked out in white. The worn-ink look (rough edges + little missing specks) comes from the two SVG filters.
+// The ink colour is the CSS colour of .cert-issued (currentColor), so it is changed in one place in index.css.
+// Every stamp gets its own ids (useId), so several stamps on the page never share or lose each other's filters.
+const STRIPES = Array.from({ length: 11 }, (_, i) => 24 + i * 5.2)
+function IssuedStamp({ word = 'ISSUED' }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const ink = `ink-${uid}`
+  const arcTop = `arctop-${uid}`
+  const arcBottom = `arcbottom-${uid}`
+  const disc = `disc-${uid}`
+  const ringFont = { fontFamily: 'Impact, "Arial Narrow", sans-serif', fontWeight: 900, fontSize: 10.5, letterSpacing: 2.4 }
+  const speck = (seed, cut) => (
+    <>
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed={seed} result="grain" />
+      <feColorMatrix
+        in="grain"
+        type="matrix"
+        values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  22 0 0 0 -${cut}`}
+        result="speck"
+      />
+    </>
+  )
   return (
-    <svg className="cert-medal" viewBox="0 0 44 64" aria-hidden="true">
+    <svg className="cert-issued" viewBox="-8 -8 116 116" aria-hidden="true">
       <defs>
-        {/* ribbon: light on one side, dark on the other, so it looks like folded cloth */}
-        <linearGradient id="cm-ribbon-l" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#f0495a" />
-          <stop offset="0.55" stopColor="#c4172a" />
-          <stop offset="1" stopColor="#7d0a16" />
-        </linearGradient>
-        <linearGradient id="cm-ribbon-r" x1="1" y1="0" x2="0" y2="0">
-          <stop offset="0" stopColor="#d81f33" />
-          <stop offset="0.55" stopColor="#a8111f" />
-          <stop offset="1" stopColor="#650812" />
-        </linearGradient>
-        {/* metal rim: bright top-left edge, dark bottom-right edge */}
-        <linearGradient id="cm-rim" x1="0.15" y1="0.05" x2="0.85" y2="0.95">
-          <stop offset="0" stopColor="#fff7cf" />
-          <stop offset="0.4" stopColor="#e3a92b" />
-          <stop offset="1" stopColor="#6e4607" />
-        </linearGradient>
-        {/* the same rim, flipped, for the thin inner edge of the rim (it catches light the other way) */}
-        <linearGradient id="cm-rim-inner" x1="0.85" y1="0.95" x2="0.15" y2="0.05">
-          <stop offset="0" stopColor="#fff2b8" />
-          <stop offset="1" stopColor="#7a4d09" />
-        </linearGradient>
-        {/* the face of the medal, a little domed */}
-        <radialGradient id="cm-face" cx="38%" cy="30%" r="85%">
-          <stop offset="0" stopColor="#fff0a3" />
-          <stop offset="0.5" stopColor="#e5ac2e" />
-          <stop offset="1" stopColor="#a1700f" />
-        </radialGradient>
-        <linearGradient id="cm-star" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff8d6" />
-          <stop offset="1" stopColor="#e9b93d" />
-        </linearGradient>
-        {/* inner shadow: the dark edge that makes the face look pressed into the rim */}
-        <filter id="cm-inner" x="-10%" y="-10%" width="120%" height="120%">
-          <feFlood floodColor="#2a1500" floodOpacity="0.85" result="c" />
-          <feComposite in="c" in2="SourceAlpha" operator="out" result="outside" />
-          <feGaussianBlur in="outside" stdDeviation="1.6" result="blur" />
-          <feOffset in="blur" dx="0.9" dy="1.7" result="off" />
-          <feComposite in="off" in2="SourceAlpha" operator="in" result="inner" />
-          <feMerge>
-            <feMergeNode in="SourceGraphic" />
-            <feMergeNode in="inner" />
-          </feMerge>
+        {/* ink: slightly wobbly edges, then little holes where the ink did not take */}
+        <filter id={ink} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="warp" />
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="1.4" result="rough" />
+          {speck(11, 4.6)}
+          <feComposite in="rough" in2="speck" operator="in" />
         </filter>
-        <filter id="cm-soft" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="1.2" />
-        </filter>
+        <path id={arcTop} d="M16 50 A34 34 0 0 1 84 50" />
+        <path id={arcBottom} d="M7.5 50 A42.5 42.5 0 0 0 92.5 50" />
+        <clipPath id={disc}>
+          <circle cx="50" cy="50" r="30.6" />
+        </clipPath>
       </defs>
 
-      {/* the two ribbon tails, behind the medal */}
-      <path d="M11 26 L23 35 L17 62 L11 54 L2 58 Z" fill="url(#cm-ribbon-l)" stroke="#650812" strokeWidth="0.8" strokeLinejoin="round" />
-      <path d="M33 26 L21 35 L27 62 L33 54 L42 58 Z" fill="url(#cm-ribbon-r)" stroke="#4f060e" strokeWidth="0.8" strokeLinejoin="round" />
-      {/* a light fold line down each tail, and the dark V where the tails cross under the medal */}
-      <path d="M12.5 30 L17.5 58" stroke="#ff8d98" strokeOpacity="0.45" strokeWidth="0.7" fill="none" />
-      <path d="M31.5 30 L26.5 58" stroke="#ff6a79" strokeOpacity="0.3" strokeWidth="0.7" fill="none" />
-      {/* shadow the medal casts on the ribbon */}
-      <ellipse cx="22.6" cy="26.5" rx="15" ry="11" fill="#1a0004" fillOpacity="0.55" filter="url(#cm-soft)" />
+      {/* dark backing, so the stamp stays readable over the certificate picture */}
+      <circle cx="50" cy="50" r="45" fill="#0a0505" fillOpacity="0.94" />
 
-      {/* little ring the ribbon hangs from */}
-      <ellipse cx="22" cy="3.2" rx="3.2" ry="2.6" fill="none" stroke="url(#cm-rim)" strokeWidth="1.5" />
+      <g filter={`url(#${ink})`} fill="currentColor">
+        <circle cx="50" cy="50" r="46.5" fill="none" stroke="currentColor" strokeWidth="3.4" />
+        <circle cx="50" cy="50" r="31.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <g clipPath={`url(#${disc})`} stroke="currentColor" strokeWidth="2.4">
+          {STRIPES.map((x) => (
+            <path key={x} d={`M${x} 15V85`} />
+          ))}
+        </g>
+        <text {...ringFont} textAnchor="middle" stroke="none">
+          <textPath href={`#${arcTop}`} startOffset="50%">{word}</textPath>
+        </text>
+        <text {...ringFont} textAnchor="middle" stroke="none">
+          <textPath href={`#${arcBottom}`} startOffset="50%">{word}</textPath>
+        </text>
+        <g transform="rotate(-16 50 50)">
+          <rect x="-5" y="36.5" width="110" height="27" rx="3.5" />
+        </g>
+      </g>
 
-      {/* the medal: outer rim, thin inner rim edge, domed face with an inner shadow */}
-      <circle cx="22" cy="20" r="16" fill="url(#cm-rim)" stroke="#5a3805" strokeWidth="0.7" />
-      <circle cx="22" cy="20" r="13.7" fill="none" stroke="url(#cm-rim-inner)" strokeWidth="1" />
-      <circle cx="22" cy="20" r="13" fill="url(#cm-face)" filter="url(#cm-inner)" />
-
-      {/* raised star: a dark copy underneath, offset down-right, then the bright star on top */}
-      <path d="M22.7 14.3l2 4.4 4.8.5-3.6 3.2 1.1 4.7-4.3-2.5-4.3 2.5 1.1-4.7-3.6-3.2 4.8-.5z" fill="#5e3a05" fillOpacity="0.6" />
-      <path d="M22 13.5l2 4.4 4.8.5-3.6 3.2 1.1 4.7-4.3-2.5-4.3 2.5 1.1-4.7-3.6-3.2 4.8-.5z" fill="url(#cm-star)" stroke="#b8841a" strokeWidth="0.35" strokeLinejoin="round" />
-
-      {/* shine: a soft highlight in the top-left of the face and a thin bright arc along the rim */}
-      <ellipse cx="16.8" cy="13.6" rx="5.2" ry="2.6" transform="rotate(-35 16.8 13.6)" fill="#fff" fillOpacity="0.5" filter="url(#cm-soft)" />
-      <path d="M9.4 15.5 A13 13 0 0 1 17 8.2" fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="0.9" strokeLinecap="round" />
+      <g transform="rotate(-16 50 50)">
+        <text
+          x="50"
+          y="59.5"
+          textAnchor="middle"
+          textLength="84"
+          lengthAdjust="spacingAndGlyphs"
+          fontFamily="Impact, 'Arial Narrow', sans-serif"
+          fontWeight="400"
+          fontSize="24"
+          fill="#fff"
+        >
+          {word}
+        </text>
+      </g>
     </svg>
   )
 }
@@ -176,6 +178,26 @@ function starPath(cx, cy, rOut, rIn) {
 // pleats (dark / bright / dark folds), a fine woven texture, gold piping with stitching, and it darkens towards the top
 // (in shade) and just above the seal. The seal is a saw-tooth red rim with a bevelled gold medal and a raised star;
 // the two tails have a lit side, a shaded side and a crease. 1 SVG unit = 1 design px. Decoration only.
+function HangingMedal({ reduceMotion }) {
+  const [hovered, setHovered] = useState(false)
+
+  return (
+    <motion.div className="cert-badge" aria-hidden="true"
+      variants={{
+        hidden: { opacity: 0, y: reduceMotion ? '0%' : '-105%' },
+        show: { opacity: 1, y: '0%', transition: { duration: reduceMotion ? 0.2 : 1.05, ease: EASE } },
+      }}
+      onHoverStart={() => setHovered(true)} onHoverEnd={() => setHovered(false)}>
+      <motion.div style={{ height: '100%', pointerEvents: 'none' }}
+        initial={false}
+        animate={{ y: hovered && !reduceMotion ? '-105%' : '0%' }}
+        transition={{ type: 'tween', duration: reduceMotion ? 0 : 0.55, ease: EASE }}>
+        <CertBadge />
+      </motion.div>
+    </motion.div>
+  )
+}
+
 function CertBadge() {
   const tailL = 'M30.6 281.5 L51.4 288.5 L31.4 358.5 L23.8 346.5 L10.6 351.5 Z'
   const tailR = 'M69.4 281.5 L48.6 288.5 L68.6 358.5 L76.2 346.5 L89.4 351.5 Z'
@@ -356,12 +378,18 @@ function RoundArrow({ dir, size, label, onClick, disabled = false, style }) {
 }
 
 // The big viewer: the whole certificate picture + full title, organizer and date. Esc closes, left/right arrows browse all of them.
-// Click the picture to zoom in (it opens at full size, scroll to look around); click again or press Esc to zoom out.
+// The certificate image links to the original in a new tab.
 function CertViewer({ certs, index, onIndex, onClose }) {
   const { setModalOpen } = useStage()
   const closeRef = useRef(null)
+  const dialogRef = useRef(null)
   const current = certs[index]
-  const [zoomed, setZoomed] = useState(false)
+  const [direction, setDirection] = useState(1)
+  const navigate = useCallback((step) => {
+    setDirection(step)
+    onIndex((currentIndex) => (currentIndex + step + certs.length) % certs.length)
+  }, [certs.length, onIndex])
+
 
   // Lock page scrolling while open, and give the close button focus
   useEffect(() => {
@@ -374,32 +402,32 @@ function CertViewer({ certs, index, onIndex, onClose }) {
     }
   }, [setModalOpen])
 
-  // Going to another certificate always starts zoomed out
-  useEffect(() => {
-    setZoomed(false)
-  }, [index])
-
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === 'Escape') {
         event.stopPropagation()
-        if (zoomed) setZoomed(false)
-        else onClose()
+        onClose()
       } else if (event.key === 'ArrowLeft') {
-        onIndex(Math.max(index - 1, 0))
+        navigate(-1)
       } else if (event.key === 'ArrowRight') {
-        onIndex(Math.min(index + 1, certs.length - 1))
+        navigate(1)
+      } else if (event.key === 'Tab') {
+        // keep Tab on the viewer's own buttons, never on the page behind it
+        trapTab(event, dialogRef.current)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [index, certs.length, onIndex, onClose, zoomed])
+  }, [navigate, onClose])
 
   return createPortal(
     <div
+      className="cert-viewer"
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={current.title}
+      tabIndex={-1}
       onClick={onClose}
       style={{
         position: 'fixed',
@@ -414,103 +442,82 @@ function CertViewer({ certs, index, onIndex, onClose }) {
       }}
     >
       <div
+        className="cert-viewer__reveal"
         onClick={(event) => event.stopPropagation()}
         style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: u(18), maxWidth: '88vw' }}
       >
-        {/* the certificate picture, with its label sitting on the top edge */}
-        <div style={{ position: 'relative' }}>
-        <span className="cert-pill cert-pill--viewer">{current.kind}</span>
-        {current.image ? (
-          <img
-            key={current.id}
-            src={current.image}
-            alt={`Certificate: ${current.title}`}
-            title="Click to zoom in"
-            onClick={() => setZoomed(true)}
-            style={{
-              display: 'block',
-              maxWidth: '88vw',
-              maxHeight: '66svh',
-              objectFit: 'contain',
-              border: '1px solid rgba(255,255,255,0.7)',
-              borderRadius: u(6),
-              background: '#e8e1d2',
-              cursor: 'zoom-in',
-            }}
-          />
-        ) : (
-          <div style={{ width: u(700), height: u(480) }}>
-            <CertPlaceholder />
+        <CertificateSlide index={index} direction={direction}>
+          {/* the certificate picture, with its label sitting on the top edge */}
+          <div style={{ position: 'relative' }}>
+          <span className="cert-pill cert-pill--viewer">{current.kind}</span>
+          {current.image ? (
+            <a href={current.image} target="_blank" rel="noopener noreferrer" style={{ display: 'block' }}
+              aria-label={`Open ${current.title} in a new tab`}>
+              <img
+                key={current.id}
+                src={current.image}
+                alt={`Certificate: ${current.title}`}
+                style={{
+                  display: 'block',
+                  maxWidth: '88vw',
+                  maxHeight: '66svh',
+                  objectFit: 'contain',
+                  border: '1px solid rgba(255,255,255,0.7)',
+                  borderRadius: u(6),
+                  background: '#e8e1d2',
+                }}
+              />
+            </a>
+          ) : (
+            <div style={{ width: u(700), height: u(480) }}>
+              <CertPlaceholder />
+            </div>
+          )}
           </div>
-        )}
-        </div>
-        <div style={{ textAlign: 'center', color: '#fff' }}>
-          <h3
-            style={{
-              margin: `${u(2)} auto 0`,
-              maxWidth: u(1200),
-              fontFamily: 'var(--font-display)',
-              fontWeight: 400,
-              fontSize: fs(40),
-              lineHeight: 1.1,
-            }}
-          >
-            {current.title}
-          </h3>
-          <p
-            style={{
-              margin: `${u(10)} 0 0`,
-              fontFamily: 'var(--font-plex)',
-              fontWeight: 700,
-              fontSize: fs(20),
-              letterSpacing: '0.08em',
-              lineHeight: 1.3,
-              color: 'rgba(255,255,255,0.85)',
-            }}
-          >
-            {current.organizer} · {current.date}
-            {current.note ? ` · ${current.note}` : ''}
-          </p>
-          {current.image && (
-            <p
+          <div style={{ textAlign: 'center', color: '#fff' }}>
+            <h3
               style={{
-                margin: `${u(8)} 0 0`,
-                fontFamily: 'var(--font-plex)',
-                fontWeight: 700,
-                fontSize: fs(14),
-                letterSpacing: '0.16em',
-                color: 'rgba(255,255,255,0.45)',
+                margin: `${u(2)} auto 0`,
+                maxWidth: u(1200),
+                fontFamily: 'var(--font-display)',
+                fontWeight: 400,
+                fontSize: fs(40),
+                lineHeight: 1.1,
               }}
             >
-              CLICK THE CERTIFICATE TO ZOOM
+              {current.title}
+            </h3>
+            <p
+              style={{
+                margin: `${u(10)} 0 0`,
+                fontFamily: 'var(--font-plex)',
+                fontWeight: 700,
+                fontSize: fs(20),
+                letterSpacing: '0.08em',
+                lineHeight: 1.3,
+                color: 'rgba(255,255,255,0.85)',
+              }}
+            >
+              {current.organizer} · {current.date}
+              {current.note ? ` · ${current.note}` : ''}
             </p>
-          )}
-        </div>
+            {current.image && (
+              <p
+                style={{
+                  margin: `${u(8)} 0 0`,
+                  fontFamily: 'var(--font-plex)',
+                  fontWeight: 700,
+                  fontSize: fs(14),
+                  letterSpacing: '0.16em',
+                  color: 'rgba(255,255,255,0.45)',
+                }}
+              >
+                CLICK THE CERTIFICATE TO OPEN IN A NEW TAB
+              </p>
+            )}
+          </div>
+        </CertificateSlide>
       </div>
-
-      {/* zoomed in: the certificate at full size, scrollable; click anywhere (or Esc) to zoom out */}
-      {zoomed && current.image && (
-        <div
-          onClick={(event) => {
-            event.stopPropagation()
-            setZoomed(false)
-          }}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            zIndex: 2,
-            overflow: 'auto',
-            background: '#050202',
-            cursor: 'zoom-out',
-          }}
-        >
-          <img
-            src={current.image}
-            alt={`Certificate, zoomed in: ${current.title}`}
-            style={{ display: 'block', width: '1800px', maxWidth: 'none', margin: '0 auto' }}
-          />
-        </div>
-      )}
 
       <button
         ref={closeRef}
@@ -529,10 +536,9 @@ function CertViewer({ certs, index, onIndex, onClose }) {
         dir={-1}
         size={56}
         label="Previous certificate"
-        disabled={index === 0}
         onClick={(event) => {
           event.stopPropagation()
-          onIndex(index - 1)
+          navigate(-1)
         }}
         style={{ position: 'absolute', left: u(40), top: '50%', translate: '0 -50%' }}
       />
@@ -540,10 +546,9 @@ function CertViewer({ certs, index, onIndex, onClose }) {
         dir={1}
         size={56}
         label="Next certificate"
-        disabled={index === certs.length - 1}
         onClick={(event) => {
           event.stopPropagation()
-          onIndex(index + 1)
+          navigate(1)
         }}
         style={{ position: 'absolute', right: u(40), top: '50%', translate: '0 -50%' }}
       />
@@ -602,15 +607,17 @@ export default function Certificates() {
     hidden: {},
     show: { transition: { delayChildren: reduceMotion ? 0 : 0.25, staggerChildren: reduceMotion ? 0 : 0.12 } },
   }
-  // The row of tickets: it follows the page above (no animate of its own), and each page change re-plays the rise
-  const pageRow = {
-    hidden: {},
-    show: { transition: { staggerChildren: reduceMotion ? 0 : 0.08 } },
+  const [direction, setDirection] = useState(1)
+  const turnPage = (step) => {
+    setDirection(step)
+    setPage((current) => (current + step + pages) % pages)
   }
-  const drop = {
-    hidden: { opacity: 0, y: reduceMotion ? 0 : -90 },
-    show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0.2 : 0.8, ease: EASE } },
+  const rowSlide = {
+    incoming: (step) => ({ x: reduceMotion ? 0 : `${step * 100}%` }),
+    shown: { x: '0%' },
+    outgoing: (step) => ({ x: reduceMotion ? 0 : `${-step * 100}%` }),
   }
+
   const rise = {
     hidden: { opacity: 0, y: reduceMotion ? 0 : 24 },
     show: { opacity: 1, y: 0, transition: { duration: reduceMotion ? 0.2 : 0.45, ease: EASE } },
@@ -641,9 +648,7 @@ export default function Certificates() {
         style={{ position: 'absolute', inset: 0 }}
       >
         {/* the badge hanging from the top-right corner of the page */}
-        <motion.div variants={drop} className="cert-badge" aria-hidden="true">
-          <CertBadge />
-        </motion.div>
+        <HangingMedal reduceMotion={reduceMotion} />
 
         {/* Group 1: skill courses (in progress) */}
         <SideHeading top={COURSES.top + 4} red="Skill Courses" white="Certificates" variants={rise} />
@@ -656,50 +661,58 @@ export default function Certificates() {
           style={{ left: u(LEFT + COURSES.width + 28), top: u(COURSES.top), height: u(COURSES.height) }}
         />
 
-        <motion.article
-          key={course.id}
-          variants={rise}
-          className="cert-ticket cert-ticket--seminar cert-ticket--landscape"
-          role={course.image ? 'button' : undefined}
-          tabIndex={course.image ? 0 : undefined}
-          aria-label={courseDone ? `${course.title}, course completed. Open certificate` : `${course.title}, course in progress`}
-          onClick={course.image ? () => setViewing(courseIndex) : undefined}
-          onKeyDown={
-            course.image
-              ? (event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    setViewing(courseIndex)
-                  }
-                }
-              : undefined
-          }
-          style={{
-            position: 'absolute',
-            left: u(LEFT),
-            top: u(COURSES.top),
-            width: u(COURSES.width),
-            height: u(COURSES.height),
-          }}
-        >
-          <TicketFrame w={COURSES.width} h={COURSES.height} notch={9} corner={7} strokeWidth={1.5} />
-          <div className="cert-landscape__body">
-            <div className="cert-landscape__thumb">
-              {course.image ? <img src={course.image} alt="" decoding="async" /> : <CertPlaceholder />}
-            </div>
-            <div className="cert-landscape__text">
-              <span className="cert-pill">{courseDone ? course.kind : 'IN PROGRESS'}</span>
-              <h4 className="cert-landscape__title">{course.shortTitle ?? course.title}</h4>
-              <div className="cert-landscape__organizer">
-                <span className="cert-seminar__organizer-label">Organizer</span>
-                <span className="cert-landscape__organizer-name">{course.organizer ?? 'To be added'}</span>
+        <motion.div variants={rise} style={{ position: 'absolute', overflow: 'hidden', left: u(LEFT - 32),
+          top: u(COURSES.top - 42), width: u(32 + COURSES.width + 28), height: u(COURSES.height + 104) }}>
+          <AnimatePresence initial={false} mode="wait">
+            <motion.article
+              key={course.id}
+              initial={{ x: '115%' }}
+              animate={{ x: '0%' }}
+              exit={{ x: '115%' }}
+              transition={{ duration: reduceMotion ? 0 : 0.55, ease: EASE }}
+              className="cert-ticket cert-ticket--seminar cert-ticket--landscape"
+              role={course.image ? 'button' : undefined}
+              tabIndex={course.image ? 0 : undefined}
+              aria-label={courseDone ? `${course.title}, course completed. Open certificate` : `${course.title}, course in progress`}
+              onClick={course.image ? () => setViewing(courseIndex) : undefined}
+              onKeyDown={
+                course.image
+                  ? (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        setViewing(courseIndex)
+                      }
+                    }
+                  : undefined
+              }
+              style={{
+                position: 'absolute',
+                left: u(32),
+                top: u(42),
+                width: u(COURSES.width),
+                height: u(COURSES.height),
+              }}
+            >
+              <TicketFrame w={COURSES.width} h={COURSES.height} notch={9} corner={7} strokeWidth={1.5} />
+              <div className="cert-landscape__body">
+                <div className="cert-landscape__thumb">
+                  {course.image ? <img src={course.preview} alt="" decoding="async" onError={fallbackTo(course.image)} /> : <CertPlaceholder />}
+                </div>
+                <div className="cert-landscape__text">
+                  <span className="cert-pill">{courseDone ? course.kind : 'IN PROGRESS'}</span>
+                  <h4 className="cert-landscape__title">{course.shortTitle ?? course.title}</h4>
+                  <div className="cert-landscape__organizer">
+                    <span className="cert-seminar__organizer-label">Organizer</span>
+                    <span className="cert-landscape__organizer-name">{course.organizer ?? 'To be added'}</span>
+                  </div>
+                  <p className="cert-landscape__date">{course.date ?? ''}</p>
+                </div>
               </div>
-              <p className="cert-landscape__date">{course.date ?? ''}</p>
-            </div>
-          </div>
-          <span className="cert-ticket-no">{pad(courseIndex + 1)}</span>
-          <Medal />
-        </motion.article>
+              <span className="cert-ticket-no">{pad(courseIndex + 1)}</span>
+              {courseDone && <IssuedStamp />}
+            </motion.article>
+          </AnimatePresence>
+        </motion.div>
 
 
         {/* course counter + next arrow, in the heading column under "Skill Courses" (only when there is more than one course) */}
@@ -731,19 +744,24 @@ export default function Certificates() {
             style={{ position: 'absolute', right: u(SIDE_RIGHT), top: u(SEMINARS.top + 130), rotate: '-2deg', transformOrigin: 'right center' }}
           >
             <div className="cert-pager__buttons">
-              <RoundArrow dir={1} size={40} label="Next certificates (goes back to the first page after the last)" onClick={() => setPage((page + 1) % pages)} />
+              <RoundArrow dir={-1} size={40} label="Previous certificates" onClick={() => turnPage(-1)} />
+              <RoundArrow dir={1} size={40} label="Next certificates" onClick={() => turnPage(1)} />
             </div>
           </motion.div>
         )}
 
-        <motion.div key={page} variants={pageRow} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+        <motion.div variants={rise} style={{ position: 'absolute', overflow: 'hidden', left: u(LEFT - 32),
+          top: u(SEMINARS.top - 42), width: u(64 + PER_PAGE * SEMINARS.width + (PER_PAGE - 1) * SEMINARS.gap),
+          height: u(SEMINARS.height + 104) }}>
+          <AnimatePresence initial={false} custom={direction}>
+            <motion.div key={page} custom={direction} variants={rowSlide} initial="incoming" animate="shown" exit="outgoing"
+              transition={{ duration: reduceMotion ? 0 : 0.72, ease: EASE }} style={{ position: 'absolute', inset: 0 }}>
           {visible.map((cert, index) => {
             const open = () => setViewing(COURSE_COUNT + start + index)
-            const left = LEFT + index * (SEMINARS.width + SEMINARS.gap)
+            const left = 32 + index * (SEMINARS.width + SEMINARS.gap)
             return (
               <motion.article
                 key={cert.id}
-                variants={rise}
                 className="cert-ticket cert-ticket--seminar"
                 role="button"
                 tabIndex={0}
@@ -759,7 +777,7 @@ export default function Certificates() {
                   position: 'absolute',
                   pointerEvents: 'auto', // the row around the tickets lets clicks through to the page arrows
                   left: u(left),
-                  top: u(SEMINARS.top),
+                  top: u(42),
                   width: u(SEMINARS.width),
                   height: u(SEMINARS.height),
                 }}
@@ -769,10 +787,11 @@ export default function Certificates() {
                   <div className="cert-thumb">
                     {cert.image ? (
                       <img
-                        src={cert.image}
+                        src={cert.preview}
                         alt=""
                         loading="lazy"
                         decoding="async"
+                        onError={fallbackTo(cert.image)}
                       />
                     ) : (
                       <CertPlaceholder />
@@ -787,10 +806,12 @@ export default function Certificates() {
                   <p className="cert-seminar__date">{cert.date}</p>
                 </div>
                 <span className="cert-ticket-no">{pad(start + index + 1)}</span>
-                <Medal />
+                <IssuedStamp />
               </motion.article>
             )
           })}
+            </motion.div>
+          </AnimatePresence>
         </motion.div>
       </motion.div>
 

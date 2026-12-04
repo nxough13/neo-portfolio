@@ -2,19 +2,20 @@
 // Mobile Certificates: the skill courses on top, "Other Certificates" below as a two-column grid of ticket cards.
 // Tap a card to open the certificate big (prev / next browse all of them). Data: data/certificates.js.
 
-import { useState } from 'react'
+import CertificateSlide from '../components/modal/CertificateSlide'
+import { useCallback, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
 import MobileSection from './MobileSection'
 import MobileSheet from './MobileSheet'
 import ChalkText from '../components/ui/ChalkText'
-import { SKILL_COURSES, OTHER_CERTS } from '../data/certificates'
+import { SKILL_COURSES, OTHER_CERTS, fallbackTo } from '../data/certificates'
 
 const pad = (n) => String(n).padStart(2, '0')
 const ALL_CERTS = [...SKILL_COURSES, ...OTHER_CERTS]
 
 function Thumb({ cert }) {
   return cert.image ? (
-    <img src={cert.image} alt="" loading="lazy" decoding="async" draggable="false" />
+    <img src={cert.preview} alt="" loading="lazy" decoding="async" draggable="false" onError={fallbackTo(cert.image)} />
   ) : (
     <span className="m-thumb__empty">CERTIFICATE
       <br />
@@ -36,24 +37,35 @@ function GroupTitle({ red, white }) {
 
 function Viewer({ index, onIndex, onClose }) {
   const cert = ALL_CERTS[index]
+  const [direction, setDirection] = useState(1)
+  const navigate = useCallback((step) => {
+    setDirection(step)
+    onIndex((currentIndex) => (currentIndex + step + ALL_CERTS.length) % ALL_CERTS.length)
+  }, [onIndex])
+
   return (
     <MobileSheet label={cert.title} onClose={onClose} variant="viewer">
       <div className="m-viewer m-viewer--cert">
-        <span className="m-pill m-pill--red">{cert.kind}</span>
-        {cert.image ? (
-          <img key={cert.id} src={cert.image} alt={`Certificate: ${cert.title}`} draggable="false" />
-        ) : (
-          <div className="m-thumb m-thumb--big">
-            <Thumb cert={cert} />
-          </div>
-        )}
-        <h3 className="m-viewer__title">{cert.title}</h3>
-        <p className="m-viewer__info">
-          {cert.organizer} · {cert.date}
-          {cert.note ? ` · ${cert.note}` : ''}
-        </p>
+        <CertificateSlide index={index} direction={direction}>
+          <span className="m-pill m-pill--red">{cert.kind}</span>
+          {cert.image ? (
+            <a href={cert.image} target="_blank" rel="noopener noreferrer" style={{ maxWidth: '100%' }}
+              aria-label={`Open ${cert.title} in a new tab`}>
+              <img key={cert.id} src={cert.image} alt={`Certificate: ${cert.title}`} draggable="false" />
+            </a>
+          ) : (
+            <div className="m-thumb m-thumb--big">
+              <Thumb cert={cert} />
+            </div>
+          )}
+          <h3 className="m-viewer__title">{cert.title}</h3>
+          <p className="m-viewer__info">
+            {cert.organizer} · {cert.date}
+            {cert.note ? ` · ${cert.note}` : ''}
+          </p>
+        </CertificateSlide>
         <div className="m-viewer__nav">
-          <button type="button" className="m-round" aria-label="Previous certificate" disabled={index === 0} onClick={() => onIndex(index - 1)}>
+          <button type="button" className="m-round" aria-label="Previous certificate" onClick={() => navigate(-1)}>
             <svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true">
               <path d="M15 5L8 12L15 19" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
             </svg>
@@ -61,7 +73,7 @@ function Viewer({ index, onIndex, onClose }) {
           <span>
             {pad(index + 1)} / {pad(ALL_CERTS.length)}
           </span>
-          <button type="button" className="m-round" aria-label="Next certificate" disabled={index === ALL_CERTS.length - 1} onClick={() => onIndex(index + 1)}>
+          <button type="button" className="m-round" aria-label="Next certificate" onClick={() => navigate(1)}>
             <svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true">
               <path d="M9 5L16 12L9 19" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
             </svg>

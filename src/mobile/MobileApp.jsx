@@ -118,13 +118,16 @@ function DesktopToast() {
 
 function Menu({ active, onGo, onClose, onContact }) {
   const closeRef = useRef(null)
-  useOverlay(onClose, closeRef)
+  const menuRef = useRef(null)
+  useOverlay(onClose, closeRef, menuRef)
   return (
     <motion.div
+      ref={menuRef}
       className="m-menu"
       role="dialog"
       aria-modal="true"
       aria-label="Menu"
+      tabIndex={-1}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}

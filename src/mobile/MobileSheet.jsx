@@ -11,7 +11,8 @@ import { useOverlay } from './overlay'
 export default function MobileSheet({ label, onClose, bodyRef, variant = 'sheet', children }) {
   const reduce = useReducedMotion()
   const closeRef = useRef(null)
-  useOverlay(onClose, closeRef)
+  const dialogRef = useRef(null)
+  useOverlay(onClose, closeRef, dialogRef)
   const hidden = reduce ? 0 : '100%'
 
   return createPortal(
@@ -26,9 +27,11 @@ export default function MobileSheet({ label, onClose, bodyRef, variant = 'sheet'
       }}
     >
       <motion.div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={label}
+        tabIndex={-1}
         className={`m-sheet m-sheet--${variant}`}
         initial={{ y: hidden }}
         animate={{ y: 0 }}

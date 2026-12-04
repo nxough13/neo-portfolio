@@ -19,7 +19,20 @@
 // File names in public/certificates contain spaces, so every path goes through encodeURI
 const cert = (file) => encodeURI(`/certificates/${file}`)
 
-export const SKILL_COURSES = [
+// Small WebP preview of a certificate picture (made by `npm run previews`, saved in public/certificates/previews/).
+// The small cards use the preview; the big viewer keeps the original `image`.
+const previewOf = (image) => image?.replace(/^\/certificates\//, '/certificates/previews/').replace(/\.[^./]+$/, '.webp')
+const withPreview = (list) => list.map((item) => ({ ...item, preview: previewOf(item.image) }))
+
+// onError handler for a preview <img>: if the preview file is missing, show the original instead (once)
+export const fallbackTo = (src) => (event) => {
+  const img = event.currentTarget
+  if (img.dataset.fellBack) return
+  img.dataset.fellBack = '1'
+  img.src = src
+}
+
+const COURSES = [
   {
     id: 'sql',
     title: 'SQL and Relational Databases 101 (DB0101EN)',
@@ -44,7 +57,7 @@ export const SKILL_COURSES = [
   },
 ]
 
-export const OTHER_CERTS = [
+const OTHERS = [
   {
     id: 'gmail-mfa-publication',
     title: 'Comparative Analysis on the Security of Gmail Accounts with and without Multifactor Authentication',
@@ -121,3 +134,6 @@ export const OTHER_CERTS = [
     image: cert('Behind Every connection.png'),
   },
 ]
+
+export const SKILL_COURSES = withPreview(COURSES)
+export const OTHER_CERTS = withPreview(OTHERS)

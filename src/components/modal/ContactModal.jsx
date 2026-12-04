@@ -177,9 +177,9 @@ export default function ContactModal({ onClose }) {
               />
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: u(24), marginTop: u(22) }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: `${u(14)} ${u(24)}`, marginTop: u(22) }}>
               <button type="submit" className="contact-send">
-                Send
+                Send to Gmail Draft
               </button>
               <p
                 role="status"

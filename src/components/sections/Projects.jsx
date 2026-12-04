@@ -777,6 +777,9 @@ function ProjectCard({ project, index, count, progress, target, entered, enterin
     >
       {/* the cover with its thin white glowing border */}
       <ProjectCover cover={project.cover} width={cw} height={ch} portrait={portrait} />
+      {isMain && (
+        <span aria-hidden="true" className="project-view-cue">View project ↗</span>
+      )}
     </button>
   )
 }

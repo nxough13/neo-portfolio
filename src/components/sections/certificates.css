@@ -1,5 +1,5 @@
 /* Skill course ticket (Certificates page): the same ticket as the other certificates (white outline, black inside,
-   gold medal, hover lift from .cert-ticket--seminar), just in landscape: picture on the left, text on the right.
+   ink stamp, hover lift from .cert-ticket--seminar), just in landscape: picture on the left, text on the right.
    Sizes are design px (x var(--u)). */
 /* ticket number under each certificate ticket (01, 02, ...) */
 .cert-ticket-no {
@@ -98,4 +98,27 @@
   line-height: 1;
   white-space: nowrap;
   color: #fff;
+}
+
+.cert-viewer {
+  animation: cert-dim-in 220ms ease-out both;
+}
+
+.cert-viewer__reveal {
+  animation: cert-aperture 800ms cubic-bezier(.45, 0, .2, 1) both;
+}
+
+@keyframes cert-dim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cert-aperture {
+  0% { clip-path: inset(49.8% 48%); }
+  38% { clip-path: inset(49% 0); }
+  100% { clip-path: inset(-5%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert-viewer, .cert-viewer__reveal { animation: none; }
 }

@@ -1515,13 +1515,14 @@ html.is-mobile-site body {
 }
 .m-send {
   align-self: flex-start;
-  padding: 13px 44px;
+  max-width: 100%;
+  padding: 13px 26px;
   border: 1.5px solid #fff;
   border-radius: 999px;
   background: #fff;
   color: #000;
-  font-size: 15px;
-  letter-spacing: 0.24em;
+  font-size: 13px;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
 }
